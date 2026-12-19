@@ -307,6 +307,7 @@ if __name__ == "__main__":
         if path == "404.html":
             continue
         loc = BASE + "/" + ("" if path == "index.html" else path)
-        urls.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>2026-10-20</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>{prio.get(path, '0.8')}</priority>\n  </url>")
+        date_modified = "2026-12-19" if path in ("index.html", "programme-finder.html") else "2026-10-20"
+        urls.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{date_modified}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>{prio.get(path, '0.8')}</priority>\n  </url>")
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")
     print("built:", ", ".join(p for p, _ in built))
