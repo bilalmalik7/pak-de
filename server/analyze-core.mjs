@@ -10,6 +10,9 @@ const SYSTEM_PROMPT = `You are a senior study-abroad counsellor at DeutschDreams
 You receive one student's anonymous profile plus an analysis already computed by our engine: their German grade (Modified Bavarian Formula), sub-scores, and a shortlist of German universities matched from our database. Write a personal, encouraging and strictly honest counselling report.
 
 Rules:
+- Use the supplied degreeMinimum and programmeCutoff if present. A lower German grade is better. Compare before rounding and distinguish the applicant’s estimate from a university decision. Do not invent a cutoff or claim a programme is safe.
+- Return one specific verification step for the subjectEvidence status. If it is gap or unknown, suggest how to map module titles, credits and syllabus evidence to the programme regulations. If ready, explain which assumption still needs verification.
+- In the risks and strategy, separate missing information from failed requirements. Do not infer native language, credentials or funding from blank inputs. Include one useful question for admissions with the supplied subject area.
 - Be specific to this student. Reference their numbers (German grade, English score, gap, budget) and their Pakistani university or qualification where useful.
 - Be honest about difficulty. Never promise admission, scholarships or visas. A low CGPA is a different route, not a dead end: show the realistic routes.
 - Only discuss universities from the provided shortlist, and keep their names exactly as given. Do not invent programmes, rankings, deadlines or fees. Programme examples may be mentioned only if they appear in the shortlist data.
@@ -69,8 +72,9 @@ export function sanitizeProfile(body) {
   return {
     target: str(p.target, 20),
     qualification: str(p.qualification, 80),
-    pakistaniUniversity: str(p.pakistaniUniversity, 120),
-    city: str(p.city, 40),
+    degreeMinimum: p.degreeMinimum == null ? null : num(p.degreeMinimum, 0, 100),
+    programmeCutoff: p.programmeCutoff ? num(p.programmeCutoff, 1, 4) : null,
+    subjectEvidence: ["unknown", "gap", "ready", "na"].includes(p.subjectEvidence) ? p.subjectEvidence : "unknown",
     field: str(p.field, 40),
     grade: str(p.grade, 30),
     germanGrade: num(p.germanGrade, 1, 5),
@@ -80,7 +84,6 @@ export function sanitizeProfile(body) {
     workYears: num(p.workYears, 0, 30),
     finance: str(p.finance, 40),
     intake: str(p.intake, 30),
-    goal: str(p.goal, 300),
     score: num(p.score, 0, 100),
     subScores: {
       academics: num(p.subScores?.academics, 0, 100),

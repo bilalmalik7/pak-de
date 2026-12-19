@@ -2,7 +2,7 @@
    1. On-device engine (always runs): German grade via the Modified Bavarian Formula
       (German grade = 1 + 3 × (Nmax − Nd) / (Nmax − Nmin)), profile sub-scores, eligibility rules
       for Pakistani qualifications, and matching against our German university database.
-   2. AI counsellor report: the anonymous profile + engine results are sent to /api/analyze, where
+   2. AI counsellor report: an opt-in profile summary + engine results are sent to /api/analyze, where
       Claude writes a personal report. If the endpoint isn't deployed or fails, the engine writes
       the report itself, so the page always works (including on plain static hosting).
    Every score is an estimate to start a conversation, not an admission decision. */
@@ -65,6 +65,12 @@
       }
     }
     if (i === 1) {
+      var minimum = Number(val("degreeMin"));
+      if (!form.elements.cutoff.checkValidity()) { errorEl.textContent = "Enter a German cutoff from 1 to 4, or leave it empty."; return false; }
+      if (minimum >= (val("gradeType") === "percent" ? 100 : 4) || minimum > Number(val("grade"))) {
+        errorEl.textContent = "Check your scale. The minimum must be below the maximum and cannot exceed your result.";
+        return false;
+      }
       var g = parseFloat(val("grade")), max = val("gradeType") === "percent" ? 100 : 4;
       if (isNaN(g) || g <= 0 || g > max) { errorEl.textContent = "Enter a grade between 0 and " + max + "."; return false; }
     }
@@ -83,6 +89,8 @@
   Array.prototype.forEach.call(form.querySelectorAll("input[name=gradeType]"), function (r) {
     r.addEventListener("change", function () {
       var pct = r.value === "percent";
+      form.elements.degreeMin.value = "";
+      form.elements.degreeMin.placeholder = pct ? "e.g. 50" : "e.g. 2.00";
       gradeInput.max = pct ? 100 : 4;
       gradeInput.step = pct ? 0.1 : 0.01;
       gradeInput.placeholder = pct ? "e.g. 68" : "e.g. 2.85";
@@ -94,6 +102,7 @@
     engScore.hidden = !needs;
     var inp = form.elements.engScore;
     inp.required = needs;
+    if (!needs) inp.value = "";
     var hints = { ielts: ["e.g. 6.5", 9, 0.5], pte: ["e.g. 58", 90, 1], duolingo: ["e.g. 110", 160, 5], toefl: ["e.g. 85", 120, 1] };
     if (hints[engSel.value]) { inp.placeholder = hints[engSel.value][0]; inp.max = hints[engSel.value][1]; inp.step = hints[engSel.value][2]; }
   }
@@ -105,12 +114,28 @@
   });
 
   /* ---------- Engine: scoring ---------- */
-  function germanGrade(g, type, qual) {
-    var max, min;
-    if (type === "percent") { max = 100; min = (qual === "fsc" || qual === "matric" || qual === "alevels") ? 33 : 50; }
-    else { max = 4; min = 2.0; }
-    var res = 1 + 3 * (max - g) / (max - min);
-    return Math.round(Math.min(Math.max(res, 1), 5) * 10) / 10;
+  function germanGrade(g, type, min) {
+    var max = type === "percent" ? 100 : 4;
+    return 1 + 3 * (max - g) / (max - min);
+  }
+  function programmeChecks(d) {
+    var result = [], max = d.gradeType === "percent" ? 100 : 4;
+    var grade = germanGrade(d.grade, d.gradeType, d.degreeMin);
+    result.push("Grade estimate " + grade.toFixed(2) + " using " + d.grade + " out of " + max + " and a qualification minimum of " + d.degreeMin + ".");
+    if (d.cutoff) {
+      var needed = max - (Number(d.cutoff) - 1) * (max - d.degreeMin) / 3;
+      result.push((grade <= Number(d.cutoff) + 1e-10 ? "Within" : "Outside") + " the entered German cutoff of " + d.cutoff + " before rounding. Your original scale would require at least " + (Math.ceil(needed*10000-1e-8)/10000) + ". Verify the official method.");
+    } else result.push("Look up the grade rule in the programme’s admission regulations. No cutoff has been assumed.");
+    var actions = {
+      unknown: "List each required subject and the credits requested by the programme.",
+      ready: "Keep module descriptions beside your credit map. The university decides which credits transfer.",
+      gap: "Ask admissions about unclear credits. Send your course code, syllabus and credit hours before paying a fee.",
+      na: "Check the examination regulations as well as the programme overview for subject requirements."
+    };
+    result.push(actions[d.evidence]);
+    if (!d.finance) result.push("Funding was left open. Complete step 4 before relying on the funding score.");
+    if (!d.engScore) result.push("Verify accepted language certificates and exemption rules for this intake.");
+    return result;
   }
   function englishScore(test, s) {
     s = parseFloat(s);
@@ -135,9 +160,10 @@
       pkUni: val("pkUni").trim(), gradeType: val("gradeType"), grade: parseFloat(val("grade")), field: val("field"),
       english: val("english"), engScore: val("engScore"), german: val("german"),
       gap: parseInt(val("gap"), 10), work: parseInt(val("work"), 10), finance: val("finance"), intake: val("intake"),
-      goal: val("goal").trim()
+      goal: val("goal").trim(), degreeMin: Number(val("degreeMin")), cutoff: val("cutoff"),
+      evidence: val("evidence"), aiRequested: form.elements.aiReview.checked
     };
-    var gg = germanGrade(d.grade, d.gradeType, d.qual);
+    var gg = germanGrade(d.grade, d.gradeType, d.degreeMin);
     var academics = clamp(100 - (gg - 1) * 26.7);
     var language = clamp(englishScore(d.english, d.engScore) + germanBonus[d.german]);
     var finance = { yes: 100, family: 80, maybe: 55, no: 22 }[d.finance] || 40;
@@ -190,7 +216,7 @@
     }
 
     if (structural) tips.push(structural);
-    if (gg > 2.5 && target !== "ausbildung") tips.push("Your estimated German grade is " + gg.toFixed(1) + ". Target universities of applied sciences and programmes without strict cutoffs, and let a strong SOP, projects and LORs carry your file.");
+    if (gg > 2.5 && target !== "ausbildung") tips.push("Your estimated German grade is " + gg.toFixed(2) + ". Target universities of applied sciences and programmes without strict cutoffs, and let a strong SOP, projects and LORs carry your file.");
     if (d.english === "none" || d.english === "planning") tips.push("Book IELTS Academic and aim for 6.5 overall (no band below 6.0). It unlocks most English-taught programmes.");
     else if (d.english === "moi") tips.push("Some universities accept a Medium of Instruction letter, but IELTS 6.5 widens your options a lot.");
     else if (language < 74 && target !== "ausbildung") tips.push("Raising your English score by half a band could noticeably widen your university list.");
@@ -286,13 +312,12 @@
     var targetLabel = { master: "a master's", bachelor: "a bachelor's", ausbildung: "an Ausbildung" }[r.target] || "studies";
     var headline = r.structural ? "Not quite yet, but there is a clear route" : s >= 80 ? "A strong, Germany-ready profile" : s >= 65 ? "A solid profile with clear options" : s >= 50 ? "Realistic routes, with a few gaps to close" : "Not ready yet, but your route exists";
     var gradeTxt = d.gradeType === "percent" ? d.grade + "%" : d.grade + " CGPA";
-    var compet = r.gg <= 2.3 ? "competitive even at top public universities" : r.gg <= 2.8 ? "competitive at many public universities and most universities of applied sciences" : r.gg <= 3.3 ? "best placed at universities of applied sciences and programmes without strict cutoffs" : "best placed at flexible-entry and private universities";
-    var summary = "Your " + gradeTxt + " converts to a German grade of about " + r.gg.toFixed(1) + ", which makes you " + compet + " for " + targetLabel + ". ";
-    summary += m.language >= 74 ? "Your language profile is a real strength. " : "Language is your biggest lever right now: a better English score (and some German) will widen your options. ";
-    summary += m.finance >= 80 ? "Finances look ready for the blocked account. " : "Plan the blocked account early, as it is the most common reason applications stall. ";
-    if (r.matches.length) summary += "Our engine matched you against " + DE.length + " German universities and found " + r.matches.total + " realistic options. Your top picks are below.";
+    var summary = "Your " + gradeTxt + " gives an estimated German grade of " + r.gg.toFixed(2) + ". Check subject requirements and the binding grade cutoff for " + targetLabel + ". ";
+    if (d.engScore) summary += m.language >= 74 ? "Your language profile is a real strength. " : "Language is your biggest lever right now: a better English score (and some German) will widen your options. ";
+    if (d.finance) summary += m.finance >= 80 ? "Check the required proof of funds for your case. " : "Compare the available ways to prove funding early. ";
+    if (r.matches.length) summary += "Our engine matched you against " + DE.length + " German universities and found " + r.matches.total + " institutions to research. Check the programme pages before applying.";
     var strengths = [];
-    if (m.academics >= 65) strengths.push("A competitive German grade of " + r.gg.toFixed(1) + ".");
+    if (m.academics >= 65) strengths.push("A competitive German grade of " + r.gg.toFixed(2) + ".");
     if (m.language >= 74) strengths.push("Language results that meet most English-taught requirements.");
     if (germanRank[d.german] >= 2) strengths.push("German at " + d.german.toUpperCase() + " level, which visa officers and employers notice.");
     if (d.work >= 1) strengths.push(d.work + " year" + (d.work > 1 ? "s" : "") + " of work experience: valuable for applied-sciences programmes and your SOP.");
@@ -322,16 +347,16 @@
   function aiPayload(r) {
     var d = r.d;
     return {
-      target: r.target, qualification: labels.qualification(), pakistaniUniversity: d.pkUni, city: d.city,
+      target: r.target, qualification: labels.qualification(), degreeMinimum: d.degreeMin, programmeCutoff: d.cutoff, subjectEvidence: d.evidence,
       field: d.field, grade: d.grade + (d.gradeType === "percent" ? "%" : " CGPA (4.0 scale)"), germanGrade: r.gg,
       english: labels.english(), german: d.german, gapYears: d.gap, workYears: d.work, finance: d.finance, intake: d.intake,
-      goal: d.goal, score: r.score, subScores: r.meters,
+      score: r.score, subScores: r.meters,
       routes: r.paths.map(function (p) { return p[1] + " (" + p[3] + " fit)"; }),
       matches: r.matches.map(function (x) { return { name: x.u.n, city: x.u.c, type: KIND_LABEL[x.u.k], fee: x.u.fee, fit: x.fit, programmes: x.progs }; })
     }; // name, phone and email are never sent
   }
   function askAI(r) {
-    if (!AI_ENDPOINT || !window.fetch) return Promise.reject(new Error("disabled"));
+    if (!r.d.aiRequested || !AI_ENDPOINT || !window.fetch) return Promise.reject(new Error("disabled"));
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 55000);
     return fetch(AI_ENDPOINT, {
@@ -372,10 +397,10 @@
       if (ts) { if (!startT) startT = ts; var p = Math.min((ts - startT) / 1500, 1); valEl.textContent = Math.round(r.score * (1 - Math.pow(1 - p, 3))); if (p >= 1) return; }
       requestAnimationFrame(tick);
     })();
-    var verdict = r.score >= 80 ? "Germany-ready! 🚀" : r.score >= 65 ? "Strong profile ✨" : r.score >= 50 ? "Promising 🌱" : "There's a route 🧭";
+    var verdict = r.score >= 80 ? "Strong preparation" : r.score >= 65 ? "Strong profile ✨" : r.score >= 50 ? "Promising 🌱" : "There's a route 🧭";
     document.getElementById("verdict-title").textContent = (r.d.name ? r.d.name.split(" ")[0] + ", " : "") + verdict;
-    document.getElementById("verdict-text").textContent = r.matches.length ? r.matches.total + " German universities match your profile" : "Your personal routes are in the report below";
-    document.getElementById("german-grade").textContent = r.gg <= 4 ? r.gg.toFixed(1) : "4.0+";
+    document.getElementById("verdict-text").textContent = r.matches.length ? r.matches.total + " universities to research" : "Your personal routes are in the report below";
+    document.getElementById("german-grade").textContent = r.gg <= 4 ? r.gg.toFixed(2) : "4.0+";
     document.getElementById("grade-label").textContent = gradeLabel(r.gg);
     document.getElementById("target-label").textContent = { bachelor: "Bachelor's", master: "Master's", ausbildung: "Ausbildung" }[r.target] || "Explore";
     Object.keys(r.meters).forEach(function (k) {
@@ -398,12 +423,12 @@
     body.hidden = true;
     list.hidden = false;
     var stepsTxt = [
-      "Converting your " + (r.d.gradeType === "percent" ? "percentage" : "CGPA") + " with the Modified Bavarian Formula → " + r.gg.toFixed(1),
+      "Converting your " + (r.d.gradeType === "percent" ? "percentage" : "CGPA") + " with the Modified Bavarian Formula → " + r.gg.toFixed(2),
       "Checking eligibility rules for your Pakistani qualification",
       "Scoring language, finances and timeline",
       r.target === "ausbildung" ? "Mapping Ausbildung routes and German requirements" : "Matching you against " + (DE.length || "300+") + " German universities",
       "Building your dated strategy for " + r.d.intake,
-      AI_ENDPOINT ? "Writing your AI counsellor report" : "Writing your counsellor report"
+      r.d.aiRequested && AI_ENDPOINT ? "Requesting AI feedback" : "Preparing your local report"
     ];
     list.innerHTML = stepsTxt.map(function (t) { return '<li><span class="pl-dot" aria-hidden="true"></span><span>' + esc(t) + "</span></li>"; }).join("");
     var items = list.querySelectorAll("li");
@@ -422,10 +447,12 @@
   }
 
   function li(arr) { return arr.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); }
-  var FIT = { safe: "Safe", target: "Target", ambitious: "Ambitious" };
+  var FIT = { safe: "Explore", target: "Target", ambitious: "Ambitious" };
 
   function renderReport(r, rep, src) {
     lastReport = rep;
+    document.getElementById("check-list").innerHTML = li(programmeChecks(r.d));
+    document.getElementById("review-status").textContent = src === "ai" ? "AI feedback is a planning aid. Confirm each requirement with the programme." : r.d.aiRequested ? "AI feedback was unavailable. The report below uses local calculations." : "Local report. No profile was sent for AI review.";
     var badge = document.getElementById("report-source");
     badge.textContent = src === "ai" ? "✨ AI counsellor report" : "⚡ Smart engine report";
     badge.className = "report-badge " + (src === "ai" ? "is-ai" : "");
@@ -473,19 +500,19 @@
     var d = r.d, q = new URLSearchParams();
     q.set("target", r.target === "bachelor" ? "bachelor" : "master");
     if (d.qual && /^(bs16|ms18|ba14|fsc|alevels)$/.test(d.qual)) q.set("qual", d.qual);
-    if (!isNaN(d.grade)) { q.set("grade", d.grade); q.set("scale", d.gradeType === "percent" ? "100" : "4"); }
+    if (!isNaN(d.grade)) { q.set("grade", d.grade); q.set("degreeMin", d.degreeMin); q.set("scale", d.gradeType === "percent" ? "100" : "4"); }
     if (d.english) q.set("english", d.english);
     if (d.engScore) q.set("score", d.engScore);
     q.set("german", d.german);
     var topic = { cs: "cs", business: "bus", medicine: "med" }[d.field];
     if (topic) q.set("field", topic);
-    return "programme-finder.html?" + q.toString();
+    return "programme-finder.html#profile=" + q.toString();
   }
 
   /* ---------- Submit ---------- */
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    for (var i = 0; i <= current; i++) {
+    for (var i = 0; i <= Math.max(1,current); i++) {
       if (!validate(i)) { var msg = errorEl.textContent; showStep(i); errorEl.textContent = msg; return; }
     }
     var btn = form.querySelector("[type=submit]");
@@ -513,7 +540,7 @@
       "Name: " + (d.name || "-") + (d.city ? " (" + d.city + ")" : ""),
       "Goal: " + document.getElementById("target-label").textContent + " · Intake: " + d.intake,
       "Qualification: " + labels.qualification() + (d.pkUni ? " · " + d.pkUni : ""),
-      "Grade: " + d.grade + (d.gradeType === "percent" ? "%" : " CGPA") + " → German grade ≈ " + r.gg.toFixed(1),
+      "Grade: " + d.grade + (d.gradeType === "percent" ? "%" : " CGPA") + " → German grade ≈ " + r.gg.toFixed(2),
       "English: " + labels.english() + " · German: " + d.german.toUpperCase(),
       "Gap: " + d.gap + " yrs · Work: " + d.work + " yrs · Profile score: " + r.score + "/100"
     ];
@@ -530,10 +557,14 @@
   });
   document.getElementById("restart").addEventListener("click", function () {
     form.reset();
+    gradeInput.max = 4;
+    gradeInput.step = 0.01;
+    gradeInput.placeholder = "e.g. 2.85";
+    form.elements.degreeMin.placeholder = "e.g. 2.00";
     syncEng();
     Array.prototype.forEach.call(form.querySelectorAll("input[type=range]"), function (rg) { rg.dispatchEvent(new Event("input")); });
     resultBody.hidden = true; resultEmpty.hidden = false; reportSec.hidden = true;
-    form.querySelector("[type=submit]").textContent = "Run AI analysis ✨";
+    form.querySelector("[type=submit]").textContent = "Check my profile";
     showStep(0);
     form.scrollIntoView({ behavior: "smooth", block: "start" });
   });

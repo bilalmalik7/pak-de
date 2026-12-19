@@ -2,8 +2,8 @@
 {
   "path": "profile-analyzer.html",
   "crumb": "Profile Analyzer",
-  "title": "AI Profile Analyzer & CGPA to German Grade Calculator",
-  "description": "Free AI analysis for Pakistani students: CGPA to German grade, a profile score, matches from {{DE_COUNT}} German universities and a personal study plan.",
+  "title": "Study in Germany from Pakistan | AI Profile Analyzer",
+  "description": "Check your Pakistani qualifications, estimate your German grade and identify missing application evidence. Choose a local report or an optional AI review.",
   "keywords": "AI profile analyzer study in Germany, AI university matcher Germany, CGPA to German grade calculator, Pakistani CGPA to German grade, Modified Bavarian formula calculator, eligibility to study in Germany from Pakistan, study in Germany eligibility check, German grade conversion Pakistan, can I study in Germany with 2.5 CGPA, profile evaluation Germany free",
   "scripts": ["assets/js/analyzer.js"],
   "schema": [{
@@ -23,8 +23,8 @@
       <div class="container">
         <ol class="breadcrumbs reveal"><li><a href="index.html">Home</a></li><li>Profile Analyzer</li></ol>
         <p class="eyebrow reveal">AI student portal · Free</p>
-        <h1 data-split>Your AI counsellor, <span class="accent">in 2 minutes.</span></h1>
-        <p class="lead reveal" style="--d:.4s">Answer four quick steps. Our engine converts your grade, scores your profile and matches you against {{DE_COUNT}} German universities. Then an AI counsellor writes your personal report: strengths, risks, best-fit universities and a dated plan.</p>
+        <h1 data-split>Study in Germany <span class="accent">Profile Analyzer</span></h1>
+        <p class="lead reveal" style="--d:.4s">Get a shortlist, a document check and a study plan. You can add an AI review or keep the analysis in your browser. For grades only, use our <a style="text-decoration:underline" href="cgpa-to-german-grade.html">CGPA calculator</a> · <a style="text-decoration:underline" href="notenrechner-pakistan.html" lang="de">Notenrechner</a>.</p>
         <div class="hero-chips reveal" style="--d:.55s"><span class="chip">⏱️ 2 minutes</span><span class="chip">🏛️ {{DE_COUNT}} universities matched</span><span class="chip">🧮 Modified Bavarian Formula</span><span class="chip">🔒 No name or phone sent to AI</span></div>
       </div>
     </section>
@@ -84,6 +84,12 @@
                   <option value="engineering">Engineering</option><option value="cs">Computer Science / IT</option><option value="business">Business / Economics</option><option value="sciences">Natural Sciences</option><option value="medicine">Medicine / Health</option><option value="social">Social Sciences / Arts</option><option value="other">Other</option>
                 </select></div>
             </div>
+            <div class="field"><label for="grade-min">Minimum to earn this qualification</label>
+              <input class="input" type="number" inputmode="decimal" id="grade-min" name="degreeMin" min="0" step="any" placeholder="e.g. 2.00" required aria-describedby="grade-tip" data-msg="Enter the minimum required for your qualification.">
+              <small id="grade-tip">Use the minimum for the entire qualification, not a single course. Check your transcript or ask your university.</small>
+            </div>
+            <div class="field"><label for="grade-cut">Programme cutoff in German grades (optional)</label><input id="grade-cut" class="input" type="number" inputmode="decimal" min="1" max="4" step="any" name="cutoff" placeholder="e.g. 2.5"></div>
+            <div class="field"><label for="evidence">Required subject credits</label><select class="select" name="evidence" id="evidence"><option value="unknown">I have not checked yet</option><option value="ready">Mapped to my transcript</option><option value="gap">Some credits are unclear or missing</option><option value="na">No subject requirement listed</option></select></div>
           </fieldset>
 
           <fieldset class="form-step" data-step="3" style="border:0;padding:0;margin:0">
@@ -117,7 +123,7 @@
               <div class="field"><label for="f-gap">Study gap <span class="range-value" data-for="gap"></span></label><input class="range" id="f-gap" type="range" name="gap" min="0" max="8" value="0"></div>
               <div class="field"><label for="f-work">Work experience <span class="range-value" data-for="work"></span></label><input class="range" id="f-work" type="range" name="work" min="0" max="8" value="0"></div>
             </div>
-            <div class="field"><span class="label">Can you arrange the blocked account (~€11,904/year)?</span>
+            <div class="field"><span class="label">How far along is your funding plan?</span>
               <div class="choice-grid">
                 <label class="choice"><input type="radio" name="finance" value="yes" required><span><em>✅</em>Yes<small>Funds are ready</small></span></label>
                 <label class="choice"><input type="radio" name="finance" value="family"><span><em>👨‍👩‍👧</em>With family<small>Sponsor will help</small></span></label>
@@ -125,22 +131,23 @@
                 <label class="choice"><input type="radio" name="finance" value="no"><span><em>⏳</em>Difficult now<small>Exploring options</small></span></label>
               </div>
             </div>
-            <div class="field"><label for="f-goal">Your goal in one line <small>(optional, helps the AI)</small></label><input class="input" id="f-goal" name="goal" maxlength="200" placeholder="e.g. Work in automotive software in Germany after my master's"></div>
+            <div class="field"><label for="f-goal">Your goal in one line <small>(optional, for your own notes)</small></label><input class="input" id="f-goal" name="goal" maxlength="200" placeholder="e.g. Work in automotive software in Germany after my master's"></div>
             <div class="field"><label for="f-intake">Target intake</label>
               <select class="select" id="f-intake" name="intake">
                 <option>Summer 2027</option><option selected>Winter 2027/28</option><option>Summer 2028</option><option>Winter 2028/29</option><option>Not sure</option>
               </select></div>
           </fieldset>
 
+          <label class="consent" style="display:flex;align-items:flex-start;gap:.7rem;margin:1rem 0"><input type="checkbox" name="aiReview" style="width:20px;height:20px;flex-shrink:0"><span><strong>Add an AI review</strong> (optional). Send my academic summary, subject checks, language, experience, funding category, intake and shortlist to Anthropic via DeutschDreams. My name, city, university field and personal goal stay out of this request.</span></label>
           <p class="form-error" role="alert" aria-live="polite"></p>
           <div class="form-nav">
             <button class="btn btn-ghost" data-prev-step type="button">← Back</button>
             <span style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
               <button class="btn btn-dark" data-next-step type="button">Next {ARROW}</button>
-              <button class="btn btn-primary" type="submit">Run AI analysis ✨</button>
+              <button class="btn btn-primary" type="submit">Check my profile</button>
             </span>
           </div>
-          <p class="disclaimer">Tip: you can run the analysis at any step after step 2. Your answers are processed on this page. If AI reports are switched on, an anonymous summary (no name, phone or email) is sent securely to generate your report, and nothing is stored.</p>
+          <p class="disclaimer">You can start after step 2. Complete all four steps for more specific language and funding advice. The standard report runs in this browser.</p>
         </form>
 
         <!-- ============ RESULT ============ -->
@@ -183,6 +190,7 @@
           </div>
           <ol class="pipeline" id="pipeline"></ol>
           <div id="report-body" hidden>
+            <div class="report-card" style="margin:18px 0"><h3>Your programme checks</h3><ul id="check-list"></ul><p id="review-status"></p><p><a class="link-arrow" href="programme-finder.html#shortlist">Compare admission requirements</a></p></div>
             <div class="grid grid-2 report-cols">
               <div class="report-card good"><h3>💪 Your strengths</h3><ul id="report-strengths"></ul></div>
               <div class="report-card warn"><h3>🛠️ Risks and how to fix them</h3><ul id="report-risks"></ul></div>
@@ -201,7 +209,7 @@
             <div class="pathways" id="report-routes"></div>
             <div class="report-actions">
               <button class="btn btn-whatsapp btn-lg" data-wa-report type="button">{WA_ICON} Send my report to a counsellor</button>
-              <a class="btn btn-dark btn-lg" href="programme-finder.html" data-finder-link>🎓 See programmes I qualify for</a>
+              <a class="btn btn-dark btn-lg" href="programme-finder.html" data-finder-link>🎓 Explore possible programmes</a>
               <a class="btn btn-ghost btn-lg" href="contact.html">Book free counselling {ARROW}</a>
               <button class="btn btn-ghost" data-print-report type="button">🖨️ Save as PDF</button>
             </div>
@@ -217,9 +225,9 @@
         <div class="reveal from-left">
           <p class="eyebrow">How we calculate</p>
           <h2 id="formula-title" class="h-xl">CGPA to German grade, <span class="accent">explained</span></h2>
-          <p class="lead">German universities use a 1.0 (best) to 4.0 (pass) scale. To convert Pakistani grades, most of them, and uni-assist, use the <strong>Modified Bavarian Formula</strong>:</p>
+          <p class="lead">Estimate a grade between 1.0 (best) and 4.0 (pass) with the <strong>modified Bavarian formula</strong>. Your evaluator decides which method and rounding rules apply.</p>
           <div class="panel" style="background:var(--ink);color:#fff;font-family:var(--font-display);font-size:clamp(1.1rem,2.4vw,1.5rem);text-align:center;margin:22px 0">German grade = 1 + 3 × (N<sub>max</sub> − N<sub>d</sub>) ÷ (N<sub>max</sub> − N<sub>min</sub>)</div>
-          <p style="color:var(--muted)"><strong>N<sub>max</sub></strong> = best possible grade (4.0 CGPA or 100%) · <strong>N<sub>d</sub></strong> = your grade · <strong>N<sub>min</sub></strong> = minimum passing grade (we use 2.0 CGPA, or 50% for degrees and 33% for Intermediate).</p>
+          <p style="color:var(--muted)"><strong>N<sub>max</sub></strong> = best possible grade (4.0 CGPA or 100%) · <strong>N<sub>d</sub></strong> = your grade · <strong>N<sub>min</sub></strong> = minimum for the award of the qualification. The examples use 2.0 on a 4.0 scale. <a href="https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/pk/">Check the uni-assist guidance for Pakistan.</a></p>
         </div>
         <div class="reveal from-right">
           <table class="cost-table">
@@ -233,7 +241,7 @@
               <tr><td>2.20</td><td>3.7 · ausreichend</td></tr>
             </tbody>
           </table>
-          <p style="font-size:.86rem;color:var(--muted);margin-top:14px">Below 2.5 German? You're not out. Read <a class="link-arrow" href="low-gpa-germany.html">our low-CGPA guide</a>.</p>
+          <p style="font-size:.86rem;color:var(--muted);margin-top:14px">Worried about your grade? You're not out. Read <a class="link-arrow" href="low-gpa-germany.html">our low-CGPA guide</a>.</p>
         </div>
       </div>
     </section>
@@ -246,7 +254,7 @@
         </div>
         <div class="faq">
           <details><summary>What CGPA is required to study in Germany from Pakistan?</summary><div class="faq-body"><p>There is no single national minimum. Competitive programmes at top universities often look for a German grade of 2.5 or better (around 3.0+ CGPA). Many universities of applied sciences and programmes without strict cutoffs consider applicants with lower grades, especially with relevant experience and a strong SOP.</p></div></details>
-          <details><summary>Is my data saved or shared?</summary><div class="faq-body"><p>No. The analyzer runs entirely in your browser. Nothing is uploaded or stored. Your report is only shared if you choose to send it to a counsellor on WhatsApp.</p></div></details>
+          <details><summary>Is my data saved or shared?</summary><div class="faq-body"><p>The standard report runs locally. Selecting the optional AI review sends a summary to our provider through our server. The WhatsApp action prepares a message that can include your name, city and results. Review it before sending.</p></div></details>
           <details><summary>Is a 14-year bachelor's accepted for a master's in Germany?</summary><div class="faq-body"><p>Usually not. Most German master's programmes require a 16-year education. Completing a 2-year MA/MSc after your 14-year degree, or a BS top-up, is the common solution. A bachelor's in Germany is another option.</p></div></details>
         </div>
       </div>

@@ -191,6 +191,11 @@
       profile[k] = (k === "grade" || k === "engScore") ? (v === "" ? null : parseFloat(v)) : v;
     });
     var g = profileEl.querySelector("[data-p='grade']");
+    var minInput = profileEl.querySelector("[data-p='degreeMin']");
+    var tip = document.getElementById("finder-min-tip");
+    var bad = profile.grade != null && germanGrade() == null;
+    minInput.setAttribute("aria-invalid", String(bad));
+    tip.firstChild.nodeValue = bad ? "Grade estimate paused. Check the scale and enter a qualification minimum at or below your result. " : "For a grade estimate, enter the minimum needed for the entire qualification on the same scale. ";
     g.max = profile.scale === "100" ? 100 : 4;
     g.placeholder = profile.scale === "100" ? "68" : "3.10";
   }
@@ -214,9 +219,11 @@
   function germanGrade() {
     if (profile.grade == null || isNaN(profile.grade)) return null;
     var max = profile.scale === "100" ? 100 : 4;
-    var min = profile.scale === "100" ? ((profile.qual === "fsc" || profile.qual === "alevels") ? 33 : 50) : 2;
+    if (profile.degreeMin == null || profile.degreeMin === "") return null;
+    var min = Number(profile.degreeMin);
+    if (!isFinite(min) || min < 0 || min >= max || profile.grade < min) return null;
     if (profile.grade <= 0 || profile.grade > max) return null;
-    return Math.round(clamp(1 + 3 * (max - profile.grade) / (max - min), 1, 5) * 10) / 10;
+    return 1 + 3 * (max - profile.grade) / (max - min);
   }
 
   // Normalised subject strengths 0..1, with related topics counting as partial fit.
@@ -311,7 +318,7 @@
     }
     if (gg != null) {
       var diff = gg - t;
-      notes.unshift(diff <= -0.5 ? "Your German grade " + gg.toFixed(1) + " is comfortably inside the usual range here" : diff <= 0.2 ? "Your German grade " + gg.toFixed(1) + " is around what's usually competitive here (≈ " + t.toFixed(1) + ")" : "Usually competitive with ≈ " + t.toFixed(1) + " or better; yours is " + gg.toFixed(1));
+      notes.unshift(diff <= -0.5 ? "Your German grade " + gg.toFixed(2) + " is comfortably inside the usual range here" : diff <= 0.2 ? "Your German grade " + gg.toFixed(2) + " is around what's usually competitive here (≈ " + t.toFixed(1) + ")" : "Usually competitive with ≈ " + t.toFixed(1) + " or better; yours is " + gg.toFixed(2));
     }
     if (r != null && r >= 0.2) {
       var prim2 = TOPIC[p.t[0]];
@@ -471,7 +478,7 @@
     src.className = "report-badge" + (state.source === "ai" ? " is-ai" : "");
     $("[data-insight-degree]").textContent = profile.degree || QUAL_LABEL[profile.qual] || "Your profile";
     $("[data-insight-inst]").textContent = [profile.institution, profile.qual && profile.degree ? QUAL_LABEL[profile.qual] : ""].filter(Boolean).join(" · ");
-    $("[data-insight-gg]").textContent = last.gg != null ? last.gg.toFixed(1) : "—";
+    $("[data-insight-gg]").textContent = last.gg != null ? last.gg.toFixed(2) : "—";
     $("[data-insight-eligible]").textContent = last.eligible.toLocaleString("en-US");
     var S = last.S || {}, w = profile.weights, ids = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; }).slice(0, 6);
     if (profile.field && ids.indexOf(profile.field) === -1) ids.unshift(profile.field);
@@ -499,7 +506,7 @@
     if (!EP.advice || !window.fetch || !last || !last.S) { adviceEl.hidden = true; return; }
     var picks = adviceProgrammes();
     if (picks.length < 2) { adviceEl.hidden = true; return; }
-    var key = picks.map(function (x) { return x.p.id; }).join(",") + "|" + profile.grade + profile.english + profile.engScore + profile.qual;
+    var key = picks.map(function (x) { return x.p.id; }).join(",") + "|" + profile.grade + "|" + profile.degreeMin + "|" + profile.scale + "|" + profile.english + profile.engScore + profile.qual;
     if (key === state.adviceKey) return;
     state.adviceKey = key;
     state.advice = null;
@@ -680,7 +687,7 @@
     var el = window.matchMedia("(max-width: 900px)").matches ? document.getElementById("finder-insight") : document.getElementById("finder-results");
     el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }
-  function startAnalysis() { state.aiConsent = false; adviceEl.hidden = true; state.advice = null; state.query = null; state.uni = ""; state.focus = ""; state.limit = PAGE; state.adviceKey = ""; daadEl.hidden = true; }
+  function startAnalysis() { setControl("degreeMin", ""); state.aiConsent = false; adviceEl.hidden = true; state.advice = null; state.query = null; state.uni = ""; state.focus = ""; state.limit = PAGE; state.adviceKey = ""; daadEl.hidden = true; }
 
   // Search
   var searchForm = document.getElementById("mode-search"), qInput = document.getElementById("f-q");
@@ -784,7 +791,7 @@
 
   /* ---------- Profile + filter changes ---------- */
   $all("[data-p]", profileEl).forEach(function (el) {
-    el.addEventListener("change", function () { state.limit = PAGE; render(); if (state.aiConsent) requestAdvice(); });
+    el.addEventListener("change", function () { if (el.dataset.p === "scale") setControl("degreeMin", ""); state.limit = PAGE; render(); if (state.aiConsent) requestAdvice(); });
   });
   Object.keys(filters).forEach(function (k) { filters[k].addEventListener("change", function () { state.limit = PAGE; render(); }); });
   $("[data-reset]").addEventListener("click", function () {
@@ -817,7 +824,7 @@
     var picks = shortlist.length ? last.rows.filter(function (x) { return shortlist.indexOf(x.p.id) > -1; }) : last.visible.slice(0, 6);
     var lines = ["Assalam o Alaikum DeutschDreams! Here are my programme matches 🇩🇪", ""];
     if (profile.degree || profile.qual) lines.push("Degree: " + (profile.degree || QUAL_LABEL[profile.qual]) + (profile.institution ? " · " + profile.institution : ""));
-    if (profile.grade != null) lines.push("Grade: " + profile.grade + (profile.scale === "100" ? "%" : " CGPA") + (last.gg != null ? " → German grade ≈ " + last.gg.toFixed(1) : ""));
+    if (profile.grade != null) lines.push("Grade: " + profile.grade + (profile.scale === "100" ? "%" : " CGPA") + (last.gg != null ? " → German grade ≈ " + last.gg.toFixed(2) : ""));
     if (profile.english) lines.push("English: " + profile.english.toUpperCase() + (profile.engScore != null ? " " + profile.engScore : "") + " · German: " + profile.german.toUpperCase());
     lines.push("", shortlist.length ? "My shortlist:" : "Top matches:");
     picks.slice(0, 10).forEach(function (x) { lines.push("• " + x.p.dg + " " + x.p.n + " – " + x.p.uni.n + (x.sc.chance != null ? " (" + x.sc.chance + "%)" : "")); });
@@ -828,7 +835,9 @@
   /* ---------- Start ---------- */
   syncShortCount();
   ready.then(function () {
-    var params = new URLSearchParams(location.search);
+    var handoff = location.hash.indexOf("#profile=") === 0;
+    var params = new URLSearchParams(handoff ? location.hash.slice(9) : location.search);
+    if (handoff) history.replaceState(null, "", location.pathname);
     if (params.get("uni") && UNI[params.get("uni")]) state.uni = params.get("uni");
     if (params.get("p")) {
       var hit = PROGS.filter(function (p) { return p.id === params.get("p"); })[0];
@@ -836,7 +845,7 @@
     }
     // Profile handed over from the Profile Analyzer
     var carried = false;
-    [["target", "target"], ["qual", "qual"], ["grade", "grade"], ["scale", "scale"], ["english", "english"], ["score", "engScore"], ["german", "german"], ["field", "field"]].forEach(function (k) {
+    [["target", "target"], ["qual", "qual"], ["grade", "grade"], ["degreeMin", "degreeMin"], ["scale", "scale"], ["english", "english"], ["score", "engScore"], ["german", "german"], ["field", "field"]].forEach(function (k) {
       var v = params.get(k[0]), el = profileEl.querySelector("[data-p='" + k[1] + "']");
       if (v === null || !el) return;
       if (el.tagName === "SELECT" && !el.querySelector("option[value='" + v.replace(/[^\w.]/g, "") + "']")) return;

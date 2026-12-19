@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the DeutschDreams static pages from body fragments + shared layout."""
 import json, os, re, glob, html
-import data
+import data, grades
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
@@ -189,7 +189,7 @@ def breadcrumb_schema(path, name):
 
 def faq_schema(body):
     """Build FAQPage JSON-LD from <details class="faq-item"> blocks so markup and schema never drift."""
-    items = re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<div class="faq-body">(.*?)</div>\s*</details>', body, re.S)
+    items = re.findall(r'<details[^>]*>\s*<summary>((?:(?!</summary>).)*)</summary>\s*<div class="faq-body">(.*?)</div>\s*</details>', body, re.S)
     if not items:
         return None
     def clean(s):
@@ -300,14 +300,18 @@ if __name__ == "__main__":
     ph = data.placeholders(de, pk, progs, topics)
     built = [build(p, ph) for p in sorted(glob.glob(os.path.join(HERE, "pages", "*.html")))]
     print(f"data: {len(de)} German, {len(pk)} Pakistani universities, {len(progs)} programmes")
-    # sitemap
-    prio = {"index.html": "1.0", "study-in-germany-from-pakistan.html": "0.9", "profile-analyzer.html": "0.9", "programme-finder.html": "0.9", "packages.html": "0.9", "low-gpa-germany.html": "0.9", "universities.html": "0.9", "pakistani-universities.html": "0.9"}
-    urls = []
-    for path, meta in built:
-        if path == "404.html":
-            continue
-        loc = BASE + "/" + ("" if path == "index.html" else path)
-        date_modified = "2026-12-19" if path in ("index.html", "programme-finder.html") else "2026-10-20"
-        urls.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{date_modified}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>{prio.get(path, '0.8')}</priority>\n  </url>")
-    open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")
-    print("built:", ", ".join(p for p, _ in built))
+    grades.write(OUT, BASE)
+    # Keep only verified modification dates. Extra pages opt in via FILES.
+    from xml.etree import ElementTree as ET
+    ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("", ns)
+    root = ET.Element("{%s}urlset" % ns)
+    dated = {"index.html", "programme-finder.html", "profile-analyzer.html",
+             "low-gpa-germany.html", "guides.html", *grades.FILES}
+    for path in sorted({p for p, _ in built if p != "404.html"} | set(grades.FILES)):
+        node = ET.SubElement(root, "url")
+        ET.SubElement(node, "loc").text = BASE + "/" + ("" if path == "index.html" else path)
+        if path in dated:
+            ET.SubElement(node, "lastmod").text = "2026-12-19"
+    ET.indent(root, space="  ")
+    ET.ElementTree(root).write(os.path.join(OUT, "sitemap.xml"), encoding="UTF-8", xml_declaration=True)

@@ -61,7 +61,7 @@
               <div class="field"><label for="f-describe">Tell us about your education and what you want to study</label>
                 <textarea class="textarea" id="f-describe" name="describe" maxlength="3000" placeholder="e.g. BS Electrical Engineering from UET Lahore, CGPA 3.1, IELTS 6.5. Courses I liked: power systems, control systems, power electronics. I want to do my master's in renewable energy."></textarea>
                 <small>Mention your degree, CGPA or percentage, English test and the subjects you enjoyed. You can also paste the course list from your transcript.</small></div>
-              <label class="consent"><input type="checkbox" name="useAi" checked> <span>Use AI to read my description more accurately (no name needed; nothing is stored)</span></label>
+              <label class="consent"><input type="checkbox" name="useAi"> <span>Send my description for AI analysis and review of my matches. Leave out personal identifiers.</span></label>
               <button class="btn btn-primary" type="submit">Find my programmes ✨</button>
             </form>
 
@@ -73,7 +73,7 @@
                 <b data-dz-title>Drop your transcript here or tap to choose</b>
                 <small data-dz-sub>PDF, JPG or PNG · up to 10 MB · degree transcript, mark sheet or CV</small>
               </label>
-              <label class="consent"><input type="checkbox" name="useAi" id="f-ai-consent"> <span><b>Let AI read my transcript.</b> Needed for photos and scanned PDFs. The file is sent securely to our AI provider for this one analysis. It is not stored, and names and ID numbers are not extracted. Without this, text PDFs are read on your device only.</span></label>
+              <label class="consent"><input type="checkbox" name="useAi" id="f-ai-consent"> <span><b>Let AI read my transcript.</b> Needed for photos and scanned PDFs. The file is sent securely to our AI provider for this one analysis. Remove names and ID numbers first. The AI can also review your programme matches. Without this, text PDFs are read on your device only.</span></label>
               <button class="btn btn-primary" type="submit">Analyse my transcript ✨</button>
               <details class="paste-alt"><summary>No file? Paste your course list instead</summary>
                 <textarea class="textarea" name="pasted" maxlength="30000" placeholder="Paste the text of your transcript: course titles, credit hours, grades, CGPA…"></textarea>
@@ -95,8 +95,10 @@
                     <option value="fsc">FSc / ICS / ICom</option>
                     <option value="alevels">A-Levels</option>
                   </select></label>
+                <p id="finder-min-tip" style="grid-column:1/-1;font-size:.92rem">For a grade estimate, enter the minimum needed for the entire qualification on the same scale. <a style="text-decoration:underline" href="cgpa-to-german-grade.html">Check your grading scale</a>.</p>
                 <label class="fp-field"><span>CGPA / %</span>
                   <span class="fp-grade"><input class="input" name="grade" data-p="grade" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="3.10"><select class="select" name="scale" data-p="scale" aria-label="Grading scale"><option value="4">/ 4.0</option><option value="100">%</option></select></span></label>
+                <label class="fp-field"><span>Degree minimum</span><input class="input" type="number" step="any" min="0" data-p="degreeMin" placeholder="Required for grade" aria-describedby="finder-min-tip"></label>
                 <label class="fp-field"><span>English</span>
                   <span class="fp-grade"><select class="select" name="english" data-p="english" aria-label="English test"><option value="">Not set</option><option value="ielts">IELTS</option><option value="pte">PTE</option><option value="toefl">TOEFL</option><option value="duolingo">Duolingo</option><option value="moi">MOI letter</option><option value="none">No test yet</option></select><input class="input" name="engScore" data-p="engScore" type="number" inputmode="decimal" min="0" max="160" step="0.5" placeholder="6.5" aria-label="English score"></span></label>
                 <label class="fp-field"><span>German</span>
@@ -112,7 +114,7 @@
             <div data-insight-empty>
               <span class="big-emoji" aria-hidden="true">🧭</span>
               <h3>Your eligibility snapshot</h3>
-              <p>Describe your degree or upload a transcript and we'll show your German grade, your strongest subjects and how many programmes you qualify for.</p>
+              <p>Describe your degree or upload a transcript and we'll show your German grade, your strongest subjects and programmes to research.</p>
               <ul class="insight-how">
                 <li><b>1</b> We read your degree, courses and CGPA</li>
                 <li><b>2</b> We convert your grade with the Modified Bavarian Formula</li>
@@ -221,8 +223,8 @@
         </div>
         <div class="faq">
           <details><summary>Where do the programmes come from?</summary><div class="faq-body"><p>Our counsellors curate {{PROG_COUNT}} programmes at {{PROG_UNI_COUNT}} German universities that Pakistani students apply to most, mostly taught in English. When you search, we also query the DAAD International Programmes database live and show those results separately, with links back to DAAD.</p></div></details>
-          <details><summary>Is my transcript safe?</summary><div class="faq-body"><p>Text PDFs and pasted text are read on your device. If you tick "Let AI read my transcript", the file is sent securely to our AI provider for that one analysis and is not stored by us. We never extract names, roll numbers or CNIC numbers, and nothing is shared unless you send your matches to a counsellor on WhatsApp.</p></div></details>
-          <details><summary>Can I get admission in Germany with a 2.5 CGPA?</summary><div class="faq-body"><p>Yes, at many programmes. A 2.5 CGPA is about 3.3 on the German scale, which is below the typical cutoff at TU9 universities but realistic at many universities of applied sciences and private universities, especially with a strong subject match, IELTS 6.5 and work experience. Filter by "Good chance only" to see them.</p></div></details>
+          <details><summary>Is my transcript safe?</summary><div class="faq-body"><p>Text extraction can run in your browser. If you request an AI review, your input may be sent to our provider, followed by a summary for programme advice. Remove identifying information before submitting. Use the local mode if you prefer.</p></div></details>
+          <details><summary>Can I get admission in Germany with a 2.5 CGPA?</summary><div class="faq-body"><p>Check the grading scale first. With a 4.0 maximum and 2.0 degree minimum, a 2.5 converts to about 3.25. Compare the official cutoff and subject requirements on the course page.</p></div></details>
           <details><summary>Do I need a 16-year degree for a master's in Germany?</summary><div class="faq-body"><p>Almost always. German master's programmes expect a bachelor's with about 240 ECTS. A 4-year BS/BE from an HEC-recognised university fits; a 2-year BA/BSc (14 years) usually does not. The finder checks this for you.</p></div></details>
           <details><summary>How accurate are the chances?</summary><div class="faq-body"><p>They are estimates to help you shortlist, based on patterns rather than official cutoffs. Universities decide individually and many weigh your SOP, projects and work experience. Use the result to build a balanced list of safe, target and ambitious programmes, then let a counsellor confirm it.</p></div></details>
         </div>
