@@ -7,8 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 BASE = "https://german-dreams.info"
 BRAND = "DeutschDreams"
-PHONE = "+49 155 67783533"
-EMAIL = "hello@deutschdreams.pk"
+PHONE = "+49 155 63342092"
+EMAIL = "muhammadbilalosna@gmail.com"
 
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 WA_ICON = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3.2 29l6.5-1.7c1.9 1 4.1 1.6 6.3 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.7-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.4 16 26.4z"/><path d="M22 18.6c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>'
@@ -19,7 +19,7 @@ NAV = [
     ("universities.html", "Universities"),
     ("programme-finder.html", "Programmes"),
     ("profile-analyzer.html", "AI Analyzer"),
-    ("reviews.html", "Reviews"),
+    ("student-video-library.html", "Videos"),
     ("guides.html", "Guides"),
     ("contact.html", "Contact"),
 ]
@@ -32,22 +32,28 @@ SOCIAL = {
     "LinkedIn": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.5a2 2 0 110 4 2 2 0 010-4zM3 9h3v12H3zM9 9h2.9v1.7c.4-.8 1.5-1.9 3.4-1.9 3.4 0 4.2 2.2 4.2 5.2V21h-3v-6.2c0-1.5 0-3.3-2-3.3s-2.4 1.6-2.4 3.2V21H9z"/></svg>',
 }
 
+SOCIAL_URLS = {
+    "Instagram": "https://www.instagram.com/deutschdreams0/",
+    "TikTok": "https://www.tiktok.com/@deutschdreams0",
+    "Facebook": "https://www.facebook.com/1543240145537235"
+}
+
 ORG_SCHEMA = {
     "@context": "https://schema.org",
     "@graph": [
         {
-            "@type": "ProfessionalService",
+            "@type": "Organization",
             "@id": BASE + "/#organization",
             "name": BRAND,
             "alternateName": ["Deutsch Dreams", "DeutschDreams Study in Germany Consultants"],
-            "description": "Study in Germany consultants for Pakistani students — free profile assessment, university admissions, uni-assist, SOP, blocked account, health insurance and German student visa guidance from Lahore, Islamabad and Karachi.",
+            "description": "Online study in Germany counselling for Pakistani students — free profile assessment, university admissions, uni-assist, SOP, blocked account, health insurance and German student visa preparation guidance.",
             "url": BASE + "/",
             "logo": BASE + "/assets/img/logo.svg",
             "image": BASE + "/assets/img/og-image.png",
             "email": EMAIL,
             "telephone": PHONE,
-            "priceRange": "€200–€800",
-            "address": {"@type": "PostalAddress", "addressLocality": "Lahore", "addressRegion": "Punjab", "addressCountry": "PK"},
+            "sameAs": list(SOCIAL_URLS.values()),
+
             "areaServed": [{"@type": "Country", "name": "Pakistan"}] + [
                 {"@type": "City", "name": c} for c in ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Sialkot", "Gujranwala", "Quetta", "Hyderabad", "Bahawalpur"]
             ],
@@ -92,16 +98,16 @@ def header(active):
 
 
 def footer():
-    socials = "".join(f'<a href="#" aria-label="{n}" title="{n} (add your link)">{svg}</a>' for n, svg in SOCIAL.items())
+    socials = "".join(f'<a href="{url}" aria-label="{n}" title="{n}" target="_blank" rel="noopener noreferrer">{SOCIAL[n]}</a>' for n, url in SOCIAL_URLS.items())
     seo = [
         ("study-in-germany-from-pakistan.html", "Study in Germany from Pakistan"),
-        ("study-in-germany-from-pakistan.html#visa", "Germany student visa Pakistan"),
+        ("germany-student-visa-pakistan.html", "Germany student visa Pakistan"),
         ("study-in-germany-from-pakistan.html#free", "Free education in Germany for Pakistani students"),
         ("low-gpa-germany.html", "Study in Germany with low CGPA"),
-        ("guides.html#without-ielts", "Study in Germany without IELTS"),
-        ("study-in-germany-from-pakistan.html#lahore", "Germany education consultants in Lahore"),
-        ("study-in-germany-from-pakistan.html#islamabad", "Study abroad consultants Islamabad"),
-        ("study-in-germany-from-pakistan.html#karachi", "Germany consultants Karachi"),
+        ("study-in-germany-without-ielts.html", "Study in Germany without IELTS"),
+        ("study-in-germany-from-pakistan.html#lahore", "Online Germany counselling for Lahore students"),
+        ("study-in-germany-from-pakistan.html#islamabad", "Online Germany counselling for Islamabad students"),
+        ("study-in-germany-from-pakistan.html#karachi", "Online Germany counselling for Karachi students"),
         ("study-in-germany-from-pakistan.html#cities", "Faisalabad · Multan · Peshawar · Sialkot"),
         ("guides.html#blocked-account", "Blocked account for Germany from Pakistan"),
         ("journey.html", "Masters in Germany for Pakistani students"),
@@ -128,6 +134,7 @@ def footer():
           <p>Study in Germany consultants for Pakistani students. From your first question to your first lecture in Germany, we walk every step with you, honestly and transparently.</p>
           <p class="urdu" lang="ur">جرمنی میں تعلیم کا خواب — ہم آپ کے ساتھ ہر قدم پر</p>
           <div class="socials">{socials}</div>
+          <p class="dd-social-hub"><a href="links.html">All contact &amp; social links</a></p>
         </div>
         <div>
           <h4>Explore</h4>
@@ -138,7 +145,7 @@ def footer():
             <li><a href="programme-finder.html">AI Programme Finder</a></li>
             <li><a href="pakistani-universities.html">Pakistani Universities</a></li>
             <li><a href="profile-analyzer.html">AI Profile Analyzer</a></li>
-            <li><a href="reviews.html">Student Stories</a></li>
+            <li><a href="student-video-library.html">Student videos</a></li>
           </ul>
         </div>
         <div>
@@ -154,9 +161,9 @@ def footer():
         <div>
           <h4>Talk to us</h4>
           <ul>
-            <li><a data-wa href="https://wa.me/4915567783533">WhatsApp: {PHONE}</a></li>
+            <li><a data-wa href="https://wa.me/4915563342092">WhatsApp: {PHONE}</a></li>
             <li><a data-email href="mailto:{EMAIL}">{EMAIL}</a></li>
-            <li>Lahore · Islamabad · Karachi</li>
+            <li>100% online · Pakistan &amp; abroad</li>
             <li>Mon–Sat · 10:00–19:00 PKT</li>
           </ul>
         </div>
@@ -173,7 +180,7 @@ def footer():
     </div>
   </footer>
 
-  <a class="wa-float" data-wa href="https://wa.me/4915567783533" aria-label="Chat with a counsellor on WhatsApp">{WA_ICON}<span class="wa-tip">Chat with a counsellor 👋</span></a>'''
+  <a class="wa-float" data-wa href="https://wa.me/4915563342092" aria-label="Chat with a counsellor on WhatsApp">{WA_ICON}<span class="wa-tip">Chat with a counsellor 👋</span></a>'''
 
 
 def breadcrumb_schema(path, name):
@@ -229,6 +236,8 @@ def build(src, ph):
     scripts = '  <script src="assets/js/main.js" defer></script>' + "".join(
         f'\n  <script src="{s}" defer></script>' for s in meta.get("scripts", [])
     )
+    if path == "index.html":
+        scripts += '\n  <script src="assets/js/student-videos.js" defer></script>'
     base_tag = ('\n  <base href="' + meta["base"] + '">') if meta.get("base") else ""
     title = html.escape(meta["title"], quote=True)
     desc = html.escape(meta["description"], quote=True)
@@ -246,8 +255,6 @@ def build(src, ph):
   <link rel="canonical" href="{url}">
   <link rel="alternate" hreflang="en-PK" href="{url}">
   <link rel="alternate" hreflang="x-default" href="{url}">
-  <meta name="geo.region" content="PK">
-  <meta name="geo.placename" content="Lahore; Islamabad; Karachi">
   <meta name="theme-color" content="#0E1430">
   <meta name="author" content="{BRAND}">
 
@@ -273,6 +280,7 @@ def build(src, ph):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/social-video.css">
 {ld}
   <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -301,17 +309,26 @@ if __name__ == "__main__":
     built = [build(p, ph) for p in sorted(glob.glob(os.path.join(HERE, "pages", "*.html")))]
     print(f"data: {len(de)} German, {len(pk)} Pakistani universities, {len(progs)} programmes")
     grades.write(OUT, BASE)
-    # Keep only verified modification dates. Extra pages opt in via FILES.
+    # Retain standalone editorial and links pages from the existing sitemap.
     from xml.etree import ElementTree as ET
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     root = ET.Element("{%s}urlset" % ns)
-    dated = {"index.html", "programme-finder.html", "profile-analyzer.html",
-             "low-gpa-germany.html", "guides.html", *grades.FILES}
-    for path in sorted({p for p, _ in built if p != "404.html"} | set(grades.FILES)):
+    existing = {}
+    sitemap_path = os.path.join(OUT, "sitemap.xml")
+    if os.path.exists(sitemap_path):
+        for node in ET.parse(sitemap_path).getroot().findall("{%s}url" % ns):
+            loc = node.findtext("{%s}loc" % ns, "")
+            if loc.startswith(BASE + "/"):
+                path = loc[len(BASE) + 1:] or "index.html"
+                if os.path.isfile(os.path.join(OUT, path)) and path != "404.html":
+                    existing[path] = node.findtext("{%s}lastmod" % ns)
+    paths = {p for p, _ in built if p != "404.html"} | set(grades.FILES) | set(existing)
+    paths |= {p for p in ("links.html", "student-video-library.html") if os.path.isfile(os.path.join(OUT, p))}
+    for path in sorted(paths):
         node = ET.SubElement(root, "url")
         ET.SubElement(node, "loc").text = BASE + "/" + ("" if path == "index.html" else path)
-        if path in dated:
-            ET.SubElement(node, "lastmod").text = "2026-12-19"
+        if existing.get(path):
+            ET.SubElement(node, "lastmod").text = existing[path]
     ET.indent(root, space="  ")
-    ET.ElementTree(root).write(os.path.join(OUT, "sitemap.xml"), encoding="UTF-8", xml_declaration=True)
+    ET.ElementTree(root).write(sitemap_path, encoding="UTF-8", xml_declaration=True)

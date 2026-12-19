@@ -12,18 +12,20 @@ programme finder fall back to their built-in engines automatically.
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | Home: hero with the counsellor illustration and an animated flight path from Pakistan to Germany, university marquee, "Why Germany" counters, journey preview, services, "Your GPA doesn't define you", packages, AI analyzer teaser, stories, booklets, an Urdu section and FAQ |
+| `index.html` | Home: hero with the counsellor illustration and an animated flight path from Pakistan to Germany, university marquee, "Why Germany" counters, journey preview, services, "Your GPA doesn't define you", packages, AI analyzer teaser, student videos, booklets, an Urdu section and FAQ |
 | `universities.html` | **Explorer of 321 German universities**: search plus filters by state, type, subject, sector, no tuition, popular with Pakistanis, TU9 and medical faculty. Tuition rules, programme examples, and website + DAAD links on every card |
 | `programme-finder.html` | **AI Programme Finder**: search 1,148 programmes at 217 German universities by keyword, describe a degree in one line, or upload a transcript (PDF / photo). Every programme gets a subject fit and an estimated admission chance; AI reviews the top matches; live DAAD results are added to keyword searches. Shortlist and send to WhatsApp |
 | `pakistani-universities.html` | **193 Pakistani universities** by province, field and sector, plus a guide to getting a Pakistani degree accepted in Germany (16-year rule, HEC, anabin, uni-assist) |
 | `profile-analyzer.html` | **AI Profile Analyzer**: a 4-step form, then an animated analysis that converts the CGPA (Modified Bavarian Formula), scores the profile, matches against the German university database and produces a full report: strengths, risks, best-fit universities with match %, a dated strategy, SOP angle, routes, and a note for parents in Urdu. Shareable to WhatsApp and printable as a PDF |
 | `journey.html` | The 10-step journey on a scroll-driven timeline, intakes, and Master's / Bachelor's / Ausbildung tracks |
 | `packages.html` | 4 packages (€200, €300, €500, €800, same price for every track), a comparison table, add-ons and payment FAQ |
-| `reviews.html` | Story cards and testimonials (sample content, see below) |
+| `reviews.html` | Educational student stories and links to the video library |
 | `guides.html` | 3D flip-through booklet (printable) and long-form guides: visa checklist, blocked account, without IELTS, Studienkolleg, Ausbildung, Opportunity Card |
 | `study-in-germany-from-pakistan.html` | Main SEO page for the core keyword, with city sections |
 | `low-gpa-germany.html` | SEO page for "study in Germany with low CGPA" |
-| `contact.html` | Contact options and a lead form that opens WhatsApp with the details filled in |
+| `contact.html` | Remote online counselling and a lead form opening WhatsApp |
+| `links.html` | Official link-in-bio hub with contact, tools, guides and verified social profiles |
+| `student-video-library.html` | Published educational videos, click-to-load players and original social permalinks |
 
 ## How the AI Profile Analyzer works
 
@@ -112,22 +114,22 @@ Edit the files in `_build/pages/` (not the generated `.html` at the root), then 
 
 ## ⚠️ Before you launch: replace the placeholders
 
-1. **Email.** WhatsApp is set to **+49 155 67783533** everywhere. The email `hello@deutschdreams.pk` is still a placeholder: change it in `SITE` in `assets/js/main.js` and in `_build/gen.py` (`EMAIL`), then rebuild.
+1. **Contact.** WhatsApp: +49 155 63342092; email: `muhammadbilalosna@gmail.com`. Update `SITE` in `assets/js/main.js` and `_build/gen.py` together if contact details change.
 2. **Domain.** Change `BASE` in `_build/gen.py` and the sitemap line in `robots.txt`, then rebuild.
-3. **Student reviews.** Testimonials are **sample content**. Replace them with real, consented reviews and photos, then remove the "Sample stories…" notes. Don't publish invented reviews: it's misleading, it breaks Google's guidelines and it can cause consumer-protection problems.
+3. **Student content.** Sample testimonials have been removed from the homepage and reviews page. Only publish genuine consented reviews; clearly label AI-assisted educational videos.
 4. **Prices.** Packages are €200 / €300 / €500 / €800 (`_build/pages/packages.html`, the home page, and the `Offer` structured data).
-5. **Offices and social links.** Real addresses in `contact.html`, and social URLs in `_build/gen.py`.
+5. **Remote-only operations and social links.** Do not add office or walk-in address claims. Verified Instagram, TikTok and Facebook profiles are in `_build/gen.py`; the public link hub is `links.html`.
 6. **Facts.** The blocked-account amount (~€11,904/year), visa fee (€75) and tuition rules change. Check them every intake.
 
 ## SEO built in
 
 - A keyword-targeted title and description on every page, aimed at Pakistani searches (study in Germany from Pakistan, Germany student visa, low CGPA, without IELTS, list of universities in Germany, HEC recognised universities, CGPA to German grade calculator, AI university matcher…)
 - `lang="en-PK"`, hreflang, geo tags and Urdu content
-- JSON-LD: `ProfessionalService`, `WebSite`, `BreadcrumbList`, `FAQPage`, `HowTo`, `OfferCatalog`, `WebApplication`, `Article`, and `ItemList`s of all 321 German and 193 Pakistani universities
+- JSON-LD: `Organization`, `WebSite`, `BreadcrumbList`, `FAQPage`, `HowTo`, `OfferCatalog`, `WebApplication`, `Article`, and `ItemList`s of all 321 German and 193 Pakistani universities
 - All university cards are pre-rendered in the HTML, so search engines can index every one
 - `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph and Twitter cards
 
-**After launch:** verify the site in Google Search Console, submit the sitemap, and create a Google Business Profile for each office. Real Google reviews from your students help local rankings a lot.
+**After launch:** verify the site in Google Search Console and submit the sitemap. As an online-only service, do not claim physical office locations.
 
 ## Run locally
 
