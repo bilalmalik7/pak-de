@@ -114,7 +114,7 @@ Edit the files in `_build/pages/` (not the generated `.html` at the root), then 
 
 ## ⚠️ Before you launch: replace the placeholders
 
-1. **Contact.** WhatsApp: +49 155 63342092; email: `muhammadbilalosna@gmail.com`. Update `SITE` in `assets/js/main.js` and `_build/gen.py` together if contact details change.
+1. **Contact.** WhatsApp: +49 155 67783533; email: `muhammadbilalosna@gmail.com`. Update `SITE` in `assets/js/main.js` and `_build/gen.py` together if contact details change.
 2. **Domain.** Change `BASE` in `_build/gen.py` and the sitemap line in `robots.txt`, then rebuild.
 3. **Student content.** Sample testimonials have been removed from the homepage and reviews page. Only publish genuine consented reviews; clearly label AI-assisted educational videos.
 4. **Prices.** Packages are €200 / €300 / €500 / €800 (`_build/pages/packages.html`, the home page, and the `Offer` structured data).
