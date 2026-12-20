@@ -34,6 +34,7 @@ def write(out, base):
 <link rel="stylesheet" href="assets/css/grades.css">
 <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 <script defer src="assets/js/grades.js"></script>
+<script defer src="assets/js/analytics-consent.js"></script>
 </head>
 <body>
 <header><nav><a class="word" href="/"><span>Deutsch</span>Dreams</a>
@@ -83,6 +84,7 @@ def write(out, base):
 <h2>{t('Before you shortlist a course','Vor der Bewerbung')}</h2>
 <p>{t('Your university or evaluator determines the official grade and rounding method. Check the programme’s required subjects, credits and language evidence separately. A grade estimate alone cannot establish eligibility.','Die Hochschule oder Prüfstelle entscheidet über Umrechnung und Rundung. Prüfe zusätzlich Fachvoraussetzungen, Leistungspunkte und Sprachnachweise. Die errechnete Note allein sagt nichts über deine Zulassung aus.')}</p>
 <p><a href="programme-finder.html#shortlist">{t('Compare two master’s programmes','Zwei Masterstudiengänge vergleichen (Englisch)')}</a> · <a href="profile-analyzer.html">{t('Check your full profile','Profil prüfen (Englisch)')}</a></p>
+<p><a href="student-video-library.html#cgpa">{t('Watch our CGPA conversion video','Unser Video zur CGPA-Umrechnung ansehen (Englisch)')}</a> {t('to see why the degree minimum matters.','– Warum das Abschlussminimum wichtig ist.')}</p>
 <h2>{t('Official references','Offizielle Quellen')}</h2>
 <ul>
 <li><a href="https://www.uni-assist.de/{t('en/tools/info-country-by-country/details-country','tools/laenderhinweise/laenderdetails')}/country/pk/">uni-assist · {t('Documents for Pakistan','Dokumente aus Pakistan')}</a></li>
@@ -90,7 +92,7 @@ def write(out, base):
 </ul>
 </article>
 </main>
-<footer>DeutschDreams · {t('Independent planning tool','Unabhängige Orientierungshilfe')} · <a href="contact.html">{t('Contact','Kontakt')}</a></footer>
+<footer>DeutschDreams · {t('Independent planning tool','Unabhängige Orientierungshilfe')} · <a href="contact.html">{t('Contact','Kontakt')}</a><p>{t('Online counselling','Online-Beratung')} · <a href="https://wa.me/4915563342092">WhatsApp</a> · <a href="links.html">{t('Contact &amp; social links','Kontakt &amp; soziale Medien')}</a> · <a href="student-video-library.html">{t('Student videos','Videos für Studierende')}</a></p></footer>
 </body></html>
 """
         Path(out,path).write_text(page, encoding="utf-8")
