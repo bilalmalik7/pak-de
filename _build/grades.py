@@ -92,7 +92,7 @@ def write(out, base):
 </ul>
 </article>
 </main>
-<footer>DeutschDreams · {t('Independent planning tool','Unabhängige Orientierungshilfe')} · <a href="contact.html">{t('Contact','Kontakt')}</a><p>{t('Online counselling','Online-Beratung')} · <a href="https://wa.me/4915563342092">WhatsApp</a> · <a href="links.html">{t('Contact &amp; social links','Kontakt &amp; soziale Medien')}</a> · <a href="student-video-library.html">{t('Student videos','Videos für Studierende')}</a></p></footer>
+<footer>DeutschDreams · {t('Independent planning tool','Unabhängige Orientierungshilfe')} · <a href="contact.html">{t('Contact','Kontakt')}</a><p>{t('Online counselling','Online-Beratung')} · <a href="https://wa.me/4915567783533">WhatsApp</a> · <a href="links.html">{t('Contact &amp; social links','Kontakt &amp; soziale Medien')}</a> · <a href="student-video-library.html">{t('Student videos','Videos für Studierende')}</a></p></footer>
 </body></html>
 """
         Path(out,path).write_text(page, encoding="utf-8")

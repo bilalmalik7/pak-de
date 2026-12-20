@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 BASE = "https://german-dreams.info"
 BRAND = "DeutschDreams"
-PHONE = "+49 155 63342092"
+PHONE = "+49 155 67783533"
 EMAIL = "muhammadbilalosna@gmail.com"
 
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -161,7 +161,7 @@ def footer():
         <div>
           <h4>Talk to us</h4>
           <ul>
-            <li><a data-wa href="https://wa.me/4915563342092">WhatsApp: {PHONE}</a></li>
+            <li><a data-wa href="https://wa.me/4915567783533">WhatsApp: {PHONE}</a></li>
             <li><a data-email href="mailto:{EMAIL}">{EMAIL}</a></li>
             <li>100% online · Pakistan &amp; abroad</li>
             <li>Mon–Sat · 10:00–19:00 PKT</li>
@@ -180,7 +180,7 @@ def footer():
     </div>
   </footer>
 
-  <a class="wa-float" data-wa href="https://wa.me/4915563342092" aria-label="Chat with a counsellor on WhatsApp">{WA_ICON}<span class="wa-tip">Chat with a counsellor 👋</span></a>'''
+  <a class="wa-float" data-wa href="https://wa.me/4915567783533" aria-label="Chat with a counsellor on WhatsApp">{WA_ICON}<span class="wa-tip">Chat with a counsellor 👋</span></a>'''
 
 
 def breadcrumb_schema(path, name):
